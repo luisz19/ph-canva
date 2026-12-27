@@ -1,36 +1,434 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PhotoCanva</title>
-    <link rel="stylesheet" href="style.css">
-    <script src="https://cdn.jsdelivr.net/npm/exif-js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-    <script src="script.js"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+    <title>PhotoCanva — Polaroid &amp; EXIF</title>
+    <meta name="description" content="Gere molduras Polaroid técnicas com os metadados originais da câmera (EXIF) diretamente no navegador.">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111111'/%3E%3Crect x='6' y='4' width='20' height='24' fill='%23F4F4F0'/%3E%3Crect x='8.5' y='6.5' width='15' height='15' fill='%23111111'/%3E%3C/svg%3E">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/tokens.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/landing.css">
+    <link rel="stylesheet" href="css/editor.css">
+    <link rel="stylesheet" href="css/responsive.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/exifr@7.1.3/dist/full.umd.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer></script>
+    <script src="js/utils.js" defer></script>
+    <script src="js/exif.js" defer></script>
+    <script src="js/renderer.js" defer></script>
+    <script src="js/app.js" defer></script>
 </head>
 <body>
-    <h2 id="uploadTitle">Faça upload da sua foto</h2>
-    <div class="photo-container">
-        <canvas id="photoCanvas"></canvas>
-        <div id="photoInfo" class="photo-info">
-            <div class="cameraName">
-                <span class="info-label">Shot on</span>
-                <span class="info-camera" id="cameraModel"></span>
-                <span class="camera-brand" id="cameraBrand"></span>
+    <div class="app-shell">
+        <header class="site-header">
+            <a href="#" class="brand" id="brandHome" aria-label="Voltar ao início">
+                <span class="brand-mark" aria-hidden="true"></span>
+                <span class="brand-name">PhotoCanva</span>
+            </a>
+
+            <nav class="header-nav" aria-label="Navegação principal">
+                <a href="#fluxo" class="nav-link">Fluxo</a>
+                <a href="#guia" class="nav-link">Guia EXIF</a>
+                <span class="nav-link" aria-hidden="true">100% Local</span>
+            </nav>
+
+            <div class="header-actions">
+                <button type="button" class="header-cta" id="headerActionBtn">
+                    <span id="headerActionLabel">Enviar foto</span>
+                    <span class="arrow-glyph" aria-hidden="true">↗</span>
+                </button>
             </div>
-            <div class="info-details">
-                <span id="focalLength"></span>
-                <span id="aperture"></span>
-                <span id="shutterSpeed"></span>
-                <span id="iso"></span>
+        </header>
+
+        <main class="main">
+            <!-- Tela inicial -->
+            <section id="landingView" class="landing-view">
+                <div class="hero-grid">
+                    <div class="hero-copy">
+                        <div class="hero-copy-top">
+                            <p class="eyebrow">SPEC 01 / MOLDURA POLAROID · EXIF</p>
+                            <h1 class="hero-title">
+                                Suas fotos.<br>Com a ficha<br>da câmera.
+                            </h1>
+                            <p class="hero-subtitle">
+                                Transforme qualquer arquivo original em uma Polaroid minimalista com modelo da câmera, distância focal, abertura, velocidade e ISO — pronta para compartilhar.
+                            </p>
+                        </div>
+
+                        <div class="hero-upload-area">
+                            <div id="dropzone" class="dropzone" role="button" tabindex="0" aria-label="Selecionar ou arrastar foto original">
+                                <div class="dropzone-icon" aria-hidden="true">
+                                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" stroke-linejoin="miter">
+                                        <rect x="3" y="3" width="18" height="18"></rect>
+                                        <rect x="6" y="6" width="12" height="9"></rect>
+                                        <line x1="8" y1="18" x2="16" y2="18"></line>
+                                    </svg>
+                                </div>
+                                <div class="dropzone-text">
+                                    <span class="dropzone-cta">Selecionar foto original</span>
+                                    <span class="dropzone-hint">ARRASTE OU CLIQUE · JPG, HEIC, PNG, WEBP</span>
+                                </div>
+                                <div class="dropzone-arrow" aria-hidden="true">↗</div>
+                            </div>
+
+                            <p class="privacy-note">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                    <rect x="4" y="11" width="16" height="10"></rect>
+                                    <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                                </svg>
+                                PROCESSAMENTO LOCAL · ZERO UPLOAD
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="hero-preview" aria-hidden="true">
+                        <div class="preview-meta-bar">
+                            <span>FIG. 01 — AMOSTRA</span>
+                            <span>4:5 / LIGHT</span>
+                        </div>
+
+                        <figure class="specimen-frame">
+                            <div class="specimen-image">
+                                <svg viewBox="0 0 320 340" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+                                    <rect width="320" height="340" fill="#F4F4F0"/>
+                                    <!-- Grade técnica sutil -->
+                                    <line x1="160" y1="0" x2="160" y2="340" stroke="#111111" stroke-opacity="0.08" stroke-width="1"/>
+                                    <line x1="0" y1="170" x2="320" y2="170" stroke="#111111" stroke-opacity="0.08" stroke-width="1"/>
+                                    <!-- Sol / abertura -->
+                                    <circle cx="222" cy="88" r="28" stroke="#111111" stroke-width="1.2"/>
+                                    <circle cx="222" cy="88" r="18" stroke="#111111" stroke-width="0.9" stroke-dasharray="3 3"/>
+                                    <!-- Horizonte e relevo em traço técnico -->
+                                    <path d="M0 198 H108" stroke="#111111" stroke-width="1"/>
+                                    <path d="M0 242 L74 176 L132 222 L214 148 L272 198 L320 166" stroke="#111111" stroke-width="1.35" stroke-linejoin="miter"/>
+                                    <path d="M74 176 L92 226 L132 222" stroke="#111111" stroke-width="0.9"/>
+                                    <path d="M214 148 L206 238 L272 198" stroke="#111111" stroke-width="0.9"/>
+                                    <path d="M0 278 L112 214 L188 264 L268 208 L320 244 L320 340 L0 340 Z" fill="#F4F4F0" stroke="#111111" stroke-width="1.35"/>
+                                    <!-- Linhas de hachura arquitetônica na encosta -->
+                                    <line x1="20" y1="296" x2="300" y2="296" stroke="#111111" stroke-width="0.9"/>
+                                    <line x1="40" y1="310" x2="280" y2="310" stroke="#111111" stroke-width="0.9"/>
+                                    <line x1="72" y1="324" x2="248" y2="324" stroke="#111111" stroke-width="0.9"/>
+                                    <!-- Marcas de enquadramento -->
+                                    <path d="M16 28 V16 H28" stroke="#111111" stroke-width="1.2"/>
+                                    <path d="M292 16 H304 V28" stroke="#111111" stroke-width="1.2"/>
+                                    <path d="M16 312 V324 H28" stroke="#111111" stroke-width="1.2"/>
+                                    <path d="M292 324 H304 V312" stroke="#111111" stroke-width="1.2"/>
+                                    <!-- Pequeno registro de foco -->
+                                    <line x1="152" y1="170" x2="168" y2="170" stroke="#111111" stroke-width="1"/>
+                                    <line x1="160" y1="162" x2="160" y2="178" stroke="#111111" stroke-width="1"/>
+                                </svg>
+                            </div>
+                            <figcaption class="specimen-caption">
+                                <div class="specimen-camera">
+                                    Shot on <strong>iPhone 15 Pro</strong>
+                                </div>
+                                <div class="specimen-specs">
+                                    <span>24mm</span><span class="spec-dot" aria-hidden="true">·</span><span>f/1.8</span><span class="spec-dot" aria-hidden="true">·</span><span>1/120s</span><span class="spec-dot" aria-hidden="true">·</span><span>ISO100</span>
+                                </div>
+                            </figcaption>
+                        </figure>
+                    </div>
+                </div>
+
+                <!-- Faixa 01..04 -->
+                <section id="fluxo" class="features-grid" aria-label="Como funciona">
+                    <article class="feature-cell">
+                        <div class="feature-icon-box" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M14 2H6v20h12V8z"></path>
+                                <polyline points="14 2 14 8 18 8"></polyline>
+                                <line x1="9" y1="15" x2="15" y2="15"></line>
+                                <line x1="12" y1="12" x2="12" y2="18"></line>
+                            </svg>
+                        </div>
+                        <p class="feature-index">01</p>
+                        <h2 class="feature-title">Arquivo<br>original</h2>
+                        <div class="feature-rule" aria-hidden="true"></div>
+                        <p class="feature-desc">Envie JPG, HEIC, PNG ou WebP direto da câmera ou galeria nativa.</p>
+                        <div class="feature-foot">
+                            <button type="button" class="mini-arrow-box" id="featureUploadBtn" aria-label="Enviar foto original">↗</button>
+                        </div>
+                    </article>
+
+                    <article class="feature-cell">
+                        <div class="feature-icon-box" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="6" width="18" height="14"></rect>
+                                <path d="M8 6l2-3h4l2 3"></path>
+                                <circle cx="12" cy="13" r="3.5"></circle>
+                            </svg>
+                        </div>
+                        <p class="feature-index">02</p>
+                        <h2 class="feature-title">Leitura<br>EXIF</h2>
+                        <div class="feature-rule" aria-hidden="true"></div>
+                        <p class="feature-desc">Extrai câmera, lente equivalente 35mm, abertura, obturador, ISO e data.</p>
+                        <div class="feature-foot">
+                            <a href="#guia" class="mini-arrow-box" aria-label="Ver guia EXIF">↗</a>
+                        </div>
+                    </article>
+
+                    <article class="feature-cell">
+                        <div class="feature-icon-box" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <rect x="3" y="3" width="18" height="18"></rect>
+                                <line x1="3" y1="15" x2="21" y2="15"></line>
+                                <line x1="9" y1="18" x2="15" y2="18"></line>
+                            </svg>
+                        </div>
+                        <p class="feature-index">03</p>
+                        <h2 class="feature-title">Moldura<br>técnica</h2>
+                        <div class="feature-rule" aria-hidden="true"></div>
+                        <p class="feature-desc">Proporções Original, 4:5, 1:1 ou 5:4, borda clara/escura e edição manual.</p>
+                        <div class="feature-foot">
+                            <span class="mini-arrow-box" aria-hidden="true">↗</span>
+                        </div>
+                    </article>
+
+                    <article class="feature-cell">
+                        <div class="feature-icon-box" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M21 15v4H3v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                        <p class="feature-index">04</p>
+                        <h2 class="feature-title">Exportar<br>em PNG</h2>
+                        <div class="feature-rule" aria-hidden="true"></div>
+                        <p class="feature-desc">Alta resolução (até 1800px) para feed, stories ou compartilhamento direto.</p>
+                        <div class="feature-foot">
+                            <span class="mini-arrow-box" aria-hidden="true">↗</span>
+                        </div>
+                    </article>
+                </section>
+
+                <!-- Guia EXIF -->
+                <section id="guia" class="guidelines-section" aria-labelledby="guidelinesTitle">
+                    <div class="section-bar">
+                        <div class="section-bar-head">
+                            <p class="eyebrow">IMPORTANTE / INTEGRIDADE DOS DADOS</p>
+                            <h2 id="guidelinesTitle" class="section-title">Qual tipo de foto funciona?</h2>
+                        </div>
+                        <p class="section-desc">
+                            Os metadados da câmera ficam gravados no arquivo original (EXIF). Aplicativos de mensagens e redes sociais comprimem a imagem e apagam essas informações automaticamente.
+                        </p>
+                    </div>
+
+                    <div class="guidelines-grid">
+                        <article class="guide-col guide-col-yes">
+                            <span class="guide-badge guide-badge-yes">✓ RECOMENDADO</span>
+                            <h3 class="guide-title">Foto original da câmera</h3>
+                            <ul class="guide-list">
+                                <li><span class="list-marker">01</span><span>Tirada diretamente pelo celular ou câmera (DSLR / mirrorless).</span></li>
+                                <li><span class="list-marker">02</span><span>Selecionada da galeria nativa do aparelho sem edições destrutivas.</span></li>
+                                <li><span class="list-marker">03</span><span>Transferida via AirDrop, cabo USB, Google Drive ou iCloud como arquivo.</span></li>
+                            </ul>
+                        </article>
+
+                        <article class="guide-col guide-col-no">
+                            <span class="guide-badge guide-badge-no">× EVITE</span>
+                            <h3 class="guide-title">Prints e compartilhamentos</h3>
+                            <ul class="guide-list">
+                                <li><span class="list-marker">01</span><span>Capturas de tela (prints) de qualquer aplicativo ou galeria.</span></li>
+                                <li><span class="list-marker">02</span><span>Imagens enviadas pelo WhatsApp, Instagram, Telegram ou e-mail comprimido.</span></li>
+                                <li><span class="list-marker">03</span><span>Fotos salvas da internet ou reexportadas sem metadados.</span></li>
+                            </ul>
+                        </article>
+                    </div>
+                </section>
+
+                <!-- Faixa final métricas + CTA -->
+                <section class="bottom-split" aria-label="Resumo técnico e início">
+                    <div class="stats-cell">
+                        <p class="eyebrow">ESPECIFICAÇÕES DO PROCESSADOR</p>
+                        <div class="stats-row">
+                            <div class="stat-item">
+                                <span class="stat-value">100%</span>
+                                <span class="stat-label">Processamento local</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-value">1800px</span>
+                                <span class="stat-label">Saída PNG máxima</span>
+                            </div>
+                        </div>
+                        <div class="stats-formats" aria-label="Formatos suportados">
+                            <span class="format-tag">JPG</span>
+                            <span class="format-tag">HEIC / HEIF</span>
+                            <span class="format-tag">PNG</span>
+                            <span class="format-tag">WEBP</span>
+                            <span class="format-tag">EXIF</span>
+                        </div>
+                    </div>
+
+                    <div class="cta-cell">
+                        <p class="eyebrow">PRONTO PARA COMEÇAR?</p>
+                        <h2 class="cta-heading">Crie sua próxima Polaroid agora.</h2>
+                        <button type="button" class="btn-primary" id="ctaUploadBtn">
+                            <span>Enviar foto original</span>
+                            <span class="arrow-glyph" aria-hidden="true">↗</span>
+                        </button>
+                    </div>
+                </section>
+            </section>
+
+            <!-- Estado de carregamento -->
+            <section id="loadingView" class="loading-view" hidden aria-live="polite">
+                <div class="loader-block" aria-hidden="true"></div>
+                <p id="loadingText" class="loading-text">LENDO METADADOS DA CÂMERA...</p>
+            </section>
+
+            <!-- Editor -->
+            <section id="editorView" class="editor-view" hidden>
+                <div id="exifWarning" class="exif-warning" hidden role="status">
+                    <div class="exif-warning-content">
+                        <strong class="exif-warning-title">! Metadados EXIF não encontrados</strong>
+                        <p class="exif-warning-text">
+                            Esta imagem parece ser um print ou ter sido compartilhada por um app (WhatsApp, Instagram) que remove os dados da câmera. Envie o arquivo original ou preencha os campos manualmente.
+                        </p>
+                    </div>
+                    <div class="exif-warning-actions">
+                        <button type="button" class="btn-box-sm" id="warningUploadBtn">Enviar original ↗</button>
+                        <button type="button" class="btn-text-sm" id="warningEditBtn">Editar dados</button>
+                    </div>
+                </div>
+
+                <div class="editor-layout">
+                    <div class="stage-column">
+                        <div class="stage-topbar">
+                            <span>PRÉVIA / CANVAS</span>
+                            <span id="exifStatusTag" class="exif-status-tag">SEM EXIF</span>
+                        </div>
+
+                        <div class="canvas-stage" id="editorDropzone">
+                            <canvas id="photoCanvas" aria-label="Prévia da foto com moldura Polaroid"></canvas>
+                        </div>
+
+                        <div class="stage-footer-bar">
+                            <span id="fileSummary"></span>
+                            <span id="outputDim"></span>
+                        </div>
+                    </div>
+
+                    <aside class="controls-panel" aria-label="Ajustes da moldura">
+                        <div class="panel-block">
+                            <span class="panel-label">01 / Proporção</span>
+                            <div class="segmented" role="group" aria-label="Proporção da foto">
+                                <button type="button" class="seg-btn is-active" data-ratio="original">Orig.</button>
+                                <button type="button" class="seg-btn" data-ratio="4:5">4:5</button>
+                                <button type="button" class="seg-btn" data-ratio="1:1">1:1</button>
+                                <button type="button" class="seg-btn" data-ratio="5:4">5:4</button>
+                            </div>
+                        </div>
+
+                        <div class="panel-block">
+                            <span class="panel-label">02 / Moldura</span>
+                            <div class="segmented" role="group" aria-label="Cor da moldura">
+                                <button type="button" class="seg-btn is-active" data-theme="light">Branca</button>
+                                <button type="button" class="seg-btn" data-theme="dark">Preta</button>
+                            </div>
+                        </div>
+
+                        <div class="panel-block">
+                            <span class="panel-label">03 / Acabamento</span>
+                            <div class="toggle-list">
+                                <label class="toggle-item">
+                                    <span class="toggle-label">Vinheta sutil</span>
+                                    <input type="checkbox" id="toggleVignette" checked>
+                                    <span class="toggle-switch" aria-hidden="true"></span>
+                                </label>
+                                <label class="toggle-item">
+                                    <span class="toggle-label">Mostrar data</span>
+                                    <input type="checkbox" id="toggleDate">
+                                    <span class="toggle-switch" aria-hidden="true"></span>
+                                </label>
+                            </div>
+                            <button type="button" class="btn-subtle-story" id="toggleStoryBgBtn" aria-pressed="true">
+                                Remover fundo preto (Story)
+                            </button>
+                        </div>
+
+                        <div class="panel-block panel-accordion">
+                            <button type="button" class="accordion-trigger" id="editMetaToggle" aria-expanded="false" aria-controls="metaFormPanel">
+                                <span>04 / Editar metadados</span>
+                                <span class="accordion-icon" id="accordionIcon" aria-hidden="true">+</span>
+                            </button>
+                            <div id="metaFormPanel" class="meta-form" hidden>
+                                <div class="field-row">
+                                    <label class="field">
+                                        <span>Modelo</span>
+                                        <input type="text" id="inputModel" placeholder="iPhone 15 Pro">
+                                    </label>
+                                    <label class="field">
+                                        <span>Marca</span>
+                                        <input type="text" id="inputMake" placeholder="Apple">
+                                    </label>
+                                </div>
+                                <div class="field-row">
+                                    <label class="field">
+                                        <span>Dist. focal</span>
+                                        <input type="text" id="inputFocal" placeholder="24mm">
+                                    </label>
+                                    <label class="field">
+                                        <span>Abertura</span>
+                                        <input type="text" id="inputAperture" placeholder="f/1.8">
+                                    </label>
+                                </div>
+                                <div class="field-row">
+                                    <label class="field">
+                                        <span>Velocidade</span>
+                                        <input type="text" id="inputShutter" placeholder="1/250s">
+                                    </label>
+                                    <label class="field">
+                                        <span>ISO</span>
+                                        <input type="text" id="inputIso" placeholder="ISO100">
+                                    </label>
+                                </div>
+                                <label class="field">
+                                    <span>Data</span>
+                                    <input type="text" id="inputDate" placeholder="27.12.2026">
+                                </label>
+                                <button type="button" class="btn-text-sm" id="resetMetaBtn">Restaurar dados originais</button>
+                            </div>
+                        </div>
+
+                        <div class="panel-block panel-actions">
+                            <button type="button" class="btn-primary" id="downloadBtn">
+                                <span>Baixar PNG</span>
+                                <span class="arrow-glyph" aria-hidden="true">↗</span>
+                            </button>
+                            <button type="button" class="btn-secondary" id="shareBtn" hidden>
+                                <span>Compartilhar</span>
+                                <span class="arrow-glyph" aria-hidden="true">↗</span>
+                            </button>
+                            <button type="button" class="btn-secondary" id="changePhotoBtn">
+                                <span>Trocar foto</span>
+                                <span class="arrow-glyph" aria-hidden="true">⇄</span>
+                            </button>
+                            <p class="panel-actions-note">ARRASTE OUTRA FOTO NA PRÉVIA PARA TROCAR</p>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-cell footer-cell-brand">
+                <span class="footer-wordmark">PHOTOCANVA</span>
             </div>
-        </div>
+            <div class="footer-cell footer-cell-meta">
+                <span>Processamento local</span>
+                <span aria-hidden="true">·</span>
+                <span>Zero rastreamento</span>
+            </div>
+        </footer>
     </div>
-    <input type="file" name="photo" id="photo" accept="image/*,.heic,.heif">
-    <button id="uploadBtn">Upload</button>
-    <!-- <button id="downloadBtn" style="display: none;">Download</button> -->
+
+    <div id="toast" class="toast" role="alert" hidden></div>
+    <input type="file" id="photoInput" accept="image/*,.heic,.heif" hidden>
 </body>
 </html>
