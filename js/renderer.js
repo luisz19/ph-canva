@@ -327,7 +327,7 @@ PhotoCanva.renderer = (() => {
             return { canvasW: cardW, canvasH: cardH };
         }
 
-        // Fundo preto 9:16 pronto para Stories
+        // Fundo 9:16 pronto para Stories (preto para moldura branca, branco para moldura preta)
         const storyW = 1080;
         const storyH = 1920;
         const marginX = 64;
@@ -344,19 +344,13 @@ PhotoCanva.renderer = (() => {
         canvas.width = storyW;
         canvas.height = storyH;
 
-        ctx.fillStyle = '#000000';
+        const isDarkFrame = state.theme === 'dark';
+        ctx.fillStyle = isDarkFrame ? '#FFFFFF' : '#000000';
         ctx.fillRect(0, 0, storyW, storyH);
 
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         ctx.drawImage(cardCanvas, drawX, drawY, drawW, drawH);
-
-        // Linha sutil para destacar a moldura preta sobre o fundo #000000
-        if (state.theme === 'dark') {
-            ctx.strokeStyle = 'rgba(244, 244, 240, 0.24)';
-            ctx.lineWidth = 1;
-            ctx.strokeRect(drawX + 0.5, drawY + 0.5, drawW - 1, drawH - 1);
-        }
 
         return { canvasW: storyW, canvasH: storyH };
     }

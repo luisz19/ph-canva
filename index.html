@@ -150,9 +150,6 @@
                         <h2 class="feature-title">Arquivo<br>original</h2>
                         <div class="feature-rule" aria-hidden="true"></div>
                         <p class="feature-desc">Envie JPG, HEIC, PNG ou WebP direto da câmera ou galeria nativa.</p>
-                        <div class="feature-foot">
-                            <button type="button" class="mini-arrow-box" id="featureUploadBtn" aria-label="Enviar foto original">↗</button>
-                        </div>
                     </article>
 
                     <article class="feature-cell">
@@ -167,9 +164,6 @@
                         <h2 class="feature-title">Leitura<br>EXIF</h2>
                         <div class="feature-rule" aria-hidden="true"></div>
                         <p class="feature-desc">Extrai câmera, lente equivalente 35mm, abertura, obturador, ISO e data.</p>
-                        <div class="feature-foot">
-                            <a href="#guia" class="mini-arrow-box" aria-label="Ver guia EXIF">↗</a>
-                        </div>
                     </article>
 
                     <article class="feature-cell">
@@ -184,9 +178,6 @@
                         <h2 class="feature-title">Moldura<br>técnica</h2>
                         <div class="feature-rule" aria-hidden="true"></div>
                         <p class="feature-desc">Proporções Original, 4:5, 1:1 ou 5:4, borda clara/escura e edição manual.</p>
-                        <div class="feature-foot">
-                            <span class="mini-arrow-box" aria-hidden="true">↗</span>
-                        </div>
                     </article>
 
                     <article class="feature-cell">
@@ -201,9 +192,6 @@
                         <h2 class="feature-title">Exportar<br>em PNG</h2>
                         <div class="feature-rule" aria-hidden="true"></div>
                         <p class="feature-desc">Alta resolução (até 1800px) para feed, stories ou compartilhamento direto.</p>
-                        <div class="feature-foot">
-                            <span class="mini-arrow-box" aria-hidden="true">↗</span>
-                        </div>
                     </article>
                 </section>
 
@@ -340,16 +328,18 @@
                                     <span class="toggle-label">Vinheta sutil</span>
                                     <input type="checkbox" id="toggleVignette" checked>
                                     <span class="toggle-switch" aria-hidden="true"></span>
-                                </label>
+                                </label>	
                                 <label class="toggle-item">
                                     <span class="toggle-label">Mostrar data</span>
                                     <input type="checkbox" id="toggleDate">
                                     <span class="toggle-switch" aria-hidden="true"></span>
+				</label> 
+				<label class="toggle-item">
+                                    <span class="toggle-label">Remover fundo (Story)</span>
+                                    <input type="checkbox" id="toggleStoryBgBtn">
+                                    <span class="toggle-switch" aria-hidden="true"></span>
                                 </label>
                             </div>
-                            <button type="button" class="btn-subtle-story" id="toggleStoryBgBtn" aria-pressed="true">
-                                Remover fundo preto (Story)
-                            </button>
                         </div>
 
                         <div class="panel-block panel-accordion">

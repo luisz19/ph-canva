@@ -175,9 +175,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function updateStoryBgButton() {
         if (!elements.toggleStoryBgBtn) return;
+        const bgColorLabel = state.theme === 'dark' ? 'branco' : 'preto';
         elements.toggleStoryBgBtn.textContent = state.storyBg
-            ? 'Remover fundo preto (Story)'
-            : 'Adicionar fundo preto (Story)';
+            ? `Remover fundo ${bgColorLabel} (Story)`
+            : `Adicionar fundo ${bgColorLabel} (Story)`;
         elements.toggleStoryBgBtn.setAttribute('aria-pressed', String(state.storyBg));
     }
 
